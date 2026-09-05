@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { Badge, Container, Prose, Section } from '@cornelprime/ui';
 import { api, ApiError, safe, type PostSummary } from '@/lib/api';
 import { absolute } from '@/lib/env';
@@ -54,7 +54,14 @@ export async function generateMetadata({
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const post = await load(slug);
-  if (!post) notFound();
+
+  if (!post) {
+    // A published slug that changed leaves a redirect record behind, so an
+    // inbound link from before the rename still lands correctly.
+    const redirect = await safe(() => api.redirects.resolve(`/writing/${slug}`), null);
+    if (redirect) permanentRedirect(redirect.toPath);
+    notFound();
+  }
 
   const related = await safe(() => api.posts.related(slug, 3), [] as PostSummary[]);
 

@@ -1,4 +1,10 @@
+@import "tailwindcss";
 @import "@cornelprime/ui/styles";
+
+/* Tailwind v4 scans sources for class names. The UI package's classes live
+   outside this project, so they have to be declared explicitly or every
+   component ships unstyled. */
+@source "../../node_modules/@cornelprime/ui/dist";
 
 /*
  * Portfolio personality: dark-first and editorial. It shares every primitive
@@ -9,9 +15,8 @@
   --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
 }
 
-/* No data-theme stamped means "system"; the portfolio leans dark, so when the
-   viewer has expressed no preference at all we start dark. An explicit choice
-   still wins in both directions. */
+/* No data-theme stamped means "system". The portfolio leans dark, so with no
+   expressed preference we start dark; an explicit choice still wins. */
 :root:not([data-theme]) {
   color-scheme: dark light;
 }

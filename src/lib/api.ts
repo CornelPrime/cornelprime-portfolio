@@ -91,6 +91,22 @@ export const api = {
     },
   },
 
+  redirects: {
+    /** Resolve a stale path before rendering a 404. Returns null when there is none. */
+    async resolve(path: string): Promise<{ toPath: string; statusCode: number } | null> {
+      try {
+        const { data } = await get<{ toPath: string; statusCode: number }>(
+          `/redirects/resolve?path=${encodeURIComponent(path)}`,
+          { tags: ['redirects'] },
+        );
+        return data;
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 404) return null;
+        throw e;
+      }
+    },
+  },
+
   tags: {
     async list() {
       const { data } = await get<Tag[]>(`/tags?site=${SITE}`, { tags: ['posts'] });
