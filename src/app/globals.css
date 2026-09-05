@@ -20,3 +20,17 @@
 :root:not([data-theme]) {
   color-scheme: dark light;
 }
+
+/* A CV is printed and emailed as a PDF far more often than it is read on the
+   site. Chrome and Header/Footer are the site's, not the document's. */
+@media print {
+  header, footer, nav { display: none !important; }
+  :root { --bg: #fff; --bg-raised: #fff; --fg: #111; --fg-muted: #444; --border: #ccc; }
+  body { background: #fff !important; color: #111 !important; font-size: 10.5pt; }
+  main { padding: 0 !important; }
+  a { color: #111 !important; text-decoration: none !important; }
+  /* A printed link is useless unless its destination is visible. */
+  article a[href^="/"]::after { content: " (" attr(href) ")"; font-size: 8.5pt; color: #555; }
+  section, article { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
