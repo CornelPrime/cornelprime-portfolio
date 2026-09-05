@@ -1,0 +1,17 @@
+@import "@cornelprime/ui/styles";
+
+/*
+ * Portfolio personality: dark-first and editorial. It shares every primitive
+ * with the company site and diverges only in display face and density
+ * (02-design-system.md §1).
+ */
+@theme {
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+/* No data-theme stamped means "system"; the portfolio leans dark, so when the
+   viewer has expressed no preference at all we start dark. An explicit choice
+   still wins in both directions. */
+:root:not([data-theme]) {
+  color-scheme: dark light;
+}
