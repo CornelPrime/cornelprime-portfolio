@@ -29,7 +29,7 @@ export function SiteFooter() {
             <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-[var(--fg-muted)]">
               Elsewhere
             </span>
-            <a href={env.NEXT_PUBLIC_COMPANY_URL} className="text-[var(--fg-muted)] hover:text-[var(--fg)]">
+            <a href={env.companyUrl} className="text-[var(--fg-muted)] hover:text-[var(--fg)]">
               Cornelprime
             </a>
             <Link href="/rss.xml" className="text-[var(--fg-muted)] hover:text-[var(--fg)]">RSS</Link>

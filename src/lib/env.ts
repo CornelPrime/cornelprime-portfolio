@@ -1,45 +1,26 @@
-import { z } from 'zod';
+import { createSiteEnv } from '@cornelprime/ui/site';
 
 /**
- * Parsed at import time, so a bad configuration fails the BUILD rather than a
- * user request. Without this, a missing variable becomes the string "undefined"
- * inside a canonical URL and quietly poisons the sitemap. (ADR-006)
+ * Shared factory, one literal difference per site. Parsed at import time so a
+ * bad configuration fails the build, not a user request (ADR-006).
+ *
+ * The keys below must stay written out in full: Next inlines NEXT_PUBLIC_* only
+ * where it sees a literal `process.env.NEXT_PUBLIC_X` reference, so any
+ * indirection here silently yields undefined at build time.
  */
-const schema = z.object({
-  NEXT_PUBLIC_SITE_URL: z.string().url(),
-  NEXT_PUBLIC_SITE_KEY: z.literal('PORTFOLIO'),
-  NEXT_PUBLIC_API_URL: z.string().url(),
-  NEXT_PUBLIC_COMPANY_URL: z.string().url(),
-  NEXT_PUBLIC_PORTFOLIO_URL: z.string().url(),
-  NEXT_PUBLIC_ANALYTICS_ENABLED: z.enum(['true', 'false']).default('false'),
+export const env = createSiteEnv({
+  siteKey: 'PORTFOLIO',
+  label: 'portfolio',
+  values: {
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_SITE_KEY: process.env.NEXT_PUBLIC_SITE_KEY,
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    NEXT_PUBLIC_COMPANY_URL: process.env.NEXT_PUBLIC_COMPANY_URL,
+    NEXT_PUBLIC_PORTFOLIO_URL: process.env.NEXT_PUBLIC_PORTFOLIO_URL,
+    NEXT_PUBLIC_ANALYTICS_ENABLED: process.env.NEXT_PUBLIC_ANALYTICS_ENABLED,
+    API_INTERNAL_URL: process.env.API_INTERNAL_URL,
+  },
 });
 
-// Next inlines NEXT_PUBLIC_* only when referenced statically — no dynamic access.
-const parsed = schema.safeParse({
-  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
-  NEXT_PUBLIC_SITE_KEY: process.env.NEXT_PUBLIC_SITE_KEY,
-  NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
-  NEXT_PUBLIC_COMPANY_URL: process.env.NEXT_PUBLIC_COMPANY_URL,
-  NEXT_PUBLIC_PORTFOLIO_URL: process.env.NEXT_PUBLIC_PORTFOLIO_URL,
-  NEXT_PUBLIC_ANALYTICS_ENABLED: process.env.NEXT_PUBLIC_ANALYTICS_ENABLED,
-});
-
-if (!parsed.success) {
-  throw new Error(
-    '\n✗ Invalid portfolio configuration:\n' +
-      parsed.error.issues.map((i) => `  • ${i.path.join('.')}: ${i.message}`).join('\n') +
-      '\n\nSee cornelprime-docs/15-configuration.md\n',
-  );
-}
-
-export const env = parsed.data;
-
-/** Server-side rendering talks to the API internally, so renders never leave the box. */
-export const apiBase =
-  typeof window === 'undefined'
-    ? process.env.API_INTERNAL_URL ?? env.NEXT_PUBLIC_API_URL
-    : env.NEXT_PUBLIC_API_URL;
-
-export const siteUrl = env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
-export const absolute = (path: string): string =>
-  `${siteUrl}${path.startsWith('/') ? path : `/${path}`}`;
+export const siteUrl = env.siteUrl;
+export const absolute = env.absolute;

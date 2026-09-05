@@ -34,7 +34,7 @@ export default function ContactPage() {
               Company
             </dt>
             <dd className="mt-1">
-              <a className="text-[var(--accent)] hover:underline" href={env.NEXT_PUBLIC_COMPANY_URL}>
+              <a className="text-[var(--accent)] hover:underline" href={env.companyUrl}>
                 Cornelprime Technologies
               </a>
             </dd>

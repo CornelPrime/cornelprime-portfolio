@@ -1,17 +1,15 @@
 import Link from 'next/link';
-import type { PostSummary } from '@/lib/api';
+import type { PostSummary } from '@cornelprime/ui/site';
 
 const WAT = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Lagos',
 });
 
-export function PostCard({ post }: { post: PostSummary }) {
+/** `basePath` is the only difference between the two sites' post cards. */
+export function PostCard({ post, basePath = '/writing' }: { post: PostSummary; basePath?: string }) {
   return (
     <article className="group flex flex-col gap-2">
-      <Link
-        href={`/writing/${post.slug}`}
-        className="rounded-[var(--radius-md)] focus-visible:outline-2"
-      >
+      <Link href={`${basePath}/${post.slug}`} className="rounded-[var(--radius-md)]">
         <h3 className="font-display text-[length:var(--text-h3)] leading-snug transition-colors group-hover:text-[var(--accent)]">
           {post.title}
         </h3>
