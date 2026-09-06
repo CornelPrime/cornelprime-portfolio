@@ -4,6 +4,8 @@ import { fontVariables } from '@/lib/fonts';
 import { siteUrl } from '@/lib/env';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+// Installs the error reporter before anything renders.
+import '@/lib/observability';
 import './globals.css';
 
 export const metadata: Metadata = {
