@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start --port 3000",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postbuild": "node scripts/prepare-standalone.mjs",
+    "serve": "node .next/standalone/server.js"
   },
   "dependencies": {
     "@cornelprime/ui": "link:../cornelprime-ui",
