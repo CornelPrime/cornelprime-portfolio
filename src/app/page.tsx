@@ -1,124 +1,92 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Badge, Button, Container, Section, StatTile } from '@cornelprime/ui';
-import { api, safe, type PostSummary } from '@/lib/api';
-import { PostCard } from '@/components/post-card';
+import { Diagram } from '@/components/diagram';
+import { Pulls } from '@/components/pulls';
+import { CV_FILE } from '@/components/site';
+import { openSource } from '@/content/open-source';
+import { period, person, roles, skills } from '@/content/person';
+import { systems } from '@/content/work';
+import { siteUrl } from '@/lib/env';
 
-export const revalidate = 300;
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
-const PRINCIPLES = [
-  { title: 'Architecture first', body: 'Decide the shape before writing the code. The expensive mistakes are structural, and they are the ones you cannot refactor your way out of.' },
-  { title: 'Trade-offs out loud', body: 'Every decision costs something. Naming the cost in the design doc is what separates a choice from a guess.' },
-  { title: 'Mentorship is a deliverable', body: 'A team that can operate the system without me is the actual output. Code is a by-product.' },
-  { title: 'Ship in slices', body: 'One thin path working end to end beats four layers that each work alone. It is the only honest measure of progress.' },
-];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  jobTitle: person.role,
+  url: siteUrl,
+  sameAs: [person.github, person.linkedin],
+  address: { '@type': 'PostalAddress', addressLocality: 'Abuja', addressCountry: 'NG' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Benin' },
+};
 
-const STACK = [
-  ['Languages', 'TypeScript · Java · Python'],
-  ['Backend', 'NestJS · Node.js · Spring Boot · Django'],
-  ['Frontend', 'React · Next.js · Angular'],
-  ['Data', 'PostgreSQL · Redis'],
-  ['Cloud', 'AWS · DigitalOcean'],
-  ['DevOps', 'Docker · Jenkins · GitHub Actions · Nginx'],
-];
-
-export default async function HomePage() {
-  const { data: posts } = await safe(
-    () => api.posts.list({ limit: 3 }),
-    { data: [] as PostSummary[] },
-  );
-
+export default function Home() {
   return (
     <>
-      <Section spacing="lg">
-        <Container>
-          <Badge tone="accent" className="mb-6">
-            Open to Director / Head of Engineering roles
-          </Badge>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <section className="wrap hero">
+        <h1>Software architect and engineering manager.</h1>
+        <p className="lead">
+          I’m {person.name}. I design backend systems, build the pipelines that ship them, and lead the teams that run them.
+          Currently Engineering Manager at Xchangebox in Abuja.
+        </p>
+        <p className="actions">
+          <a className="btn" href={CV_FILE} download>Download CV</a>
+          <a className="btn btn-line" href={person.github} rel="me noopener">GitHub</a>
+          <a className="btn btn-line" href={person.whatsapp} rel="noopener">Contact<span className="vh"> on WhatsApp</span></a>
+        </p>
+      </section>
 
-          <h1 className="max-w-4xl font-display text-[length:var(--text-display-xl)] leading-[1.02] tracking-tight">
-            Ifoghale Cornelius
-          </h1>
+      <section className="wrap" id="systems">
+        <h2>Systems I’ve designed and led</h2>
+        {systems.map((w) => (
+          <article className="system" key={w.slug}>
+            <div className="system-text">
+              <h3>{w.title}</h3>
+              <p>{w.summary}</p>
+              <p className="system-meta">{w.org === 'Independent' ? 'Freelance' : w.org}, {period(w)}</p>
+              <p><code>{w.stack.join(', ')}</code></p>
+              <p><Link href={`/work/${w.slug}`}>Design notes<span className="vh"> for {w.title}</span></Link></p>
+            </div>
+            <Diagram diagram={w.diagram} />
+          </article>
+        ))}
+      </section>
 
-          <p className="mt-5 max-w-2xl text-[length:var(--text-body-lg)] leading-relaxed text-[var(--fg-muted)]">
-            Engineering Manager and Software Architect.{' '}
-            <span className="text-[var(--fg)]">I build the systems the product sits on.</span>{' '}
-            Seven years across FinTech, healthcare, media streaming and SaaS — backend
-            architecture, distributed systems and the engineering practice around them.
+      <section className="wrap split" id="code">
+        <div>
+          <h2>Open source</h2>
+          <p>
+            {openSource.merged} pull requests merged into OpenCRVS, the civil registration system used by governments, between
+            September and December 2022. I also configured it for Nigeria.
           </p>
+          <p><Link href="/work/opencrvs-nigeria">Design notes<span className="vh"> for OpenCRVS</span></Link></p>
+        </div>
+        <div><Pulls /></div>
+      </section>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/work">Read the work</Link>
-            </Button>
-            <Button asChild variant="ghost" size="lg">
-              <Link href="/cv">Download CV</Link>
-            </Button>
-          </div>
-        </Container>
-      </Section>
+      <section className="wrap split">
+        <h2>Stack</h2>
+        <dl className="table">
+          {skills.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><code>{v}</code></dd></div>)}
+        </dl>
+      </section>
 
-      <Section spacing="sm">
-        <Container>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <StatTile label="Experience" value="7+ yrs" detail="Backend to engineering leadership" />
-            <StatTile label="Domains" value="4" detail="FinTech · Health · Streaming · SaaS" />
-            <StatTile label="Based in" value="Abuja" detail="Nigeria · WAT" />
-            <StatTile label="Recognition" value="2024" detail="Problem Solver Award, SeamHealth" />
-          </div>
-        </Container>
-      </Section>
-
-      <Section>
-        <Container>
-          <h2 className="font-display text-[length:var(--text-display-lg)] tracking-tight">
-            How I work
-          </h2>
-          <div className="mt-10 grid gap-8 md:grid-cols-2">
-            {PRINCIPLES.map((p) => (
-              <div key={p.title} className="border-l-2 border-[var(--highlight)] pl-5">
-                <h3 className="font-display text-[length:var(--text-h3)]">{p.title}</h3>
-                <p className="mt-2 text-[var(--fg-muted)] leading-relaxed">{p.body}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </Section>
-
-      {posts.length > 0 && (
-        <Section spacing="sm">
-          <Container>
-            <div className="flex items-baseline justify-between gap-4">
-              <h2 className="font-display text-[length:var(--text-display-lg)] tracking-tight">
-                Writing
-              </h2>
-              <Link href="/writing" className="text-[0.9rem] text-[var(--accent)] hover:underline">
-                All posts →
-              </Link>
-            </div>
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              {posts.map((post) => (
-                <PostCard key={post.id} post={post} />
-              ))}
-            </div>
-          </Container>
-        </Section>
-      )}
-
-      <Section>
-        <Container>
-          <h2 className="font-display text-[length:var(--text-display-lg)] tracking-tight">Stack</h2>
-          <dl className="mt-8 grid gap-x-10 gap-y-5 sm:grid-cols-2">
-            {STACK.map(([group, items]) => (
-              <div key={group}>
-                <dt className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-[var(--fg-muted)]">
-                  {group}
-                </dt>
-                <dd className="mt-1 text-[0.95rem]">{items}</dd>
-              </div>
-            ))}
-          </dl>
-        </Container>
-      </Section>
+      <section className="wrap split">
+        <div>
+          <h2>Experience</h2>
+          <p><Link href="/cv">Full CV</Link></p>
+        </div>
+        <ol className="table">
+          {roles.map((r) => (
+            <li key={r.org}>
+              <code>{period(r)}</code>
+              <span><b>{r.title}</b>{r.org !== 'Independent' && <><br />{r.org}</>}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
     </>
   );
 }

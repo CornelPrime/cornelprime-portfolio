@@ -1,59 +1,52 @@
 import type { Metadata, Viewport } from 'next';
-import { themeScript } from '@cornelprime/ui';
-import { fontVariables } from '@/lib/fonts';
+import localFont from 'next/font/local';
+import { Footer, Header } from '@/components/site';
+import { person } from '@/content/person';
 import { siteUrl } from '@/lib/env';
-import { SiteHeader } from '@/components/site-header';
-import { SiteFooter } from '@/components/site-footer';
-// Installs the error reporter before anything renders.
-import '@/lib/observability';
 import './globals.css';
+
+/** Served from this repo, so no page depends on a font service. */
+const sans = localFont({
+  src: '../fonts/instrument-sans.woff2',
+  weight: '400 700',
+  variable: '--font',
+  display: 'swap',
+});
+
+const mono = localFont({ src: '../fonts/jetbrains-mono.woff2', weight: '100 800', variable: '--font-mono', display: 'swap' });
+
+const description =
+  'Engineering manager and software architect in Abuja. I lead engineering teams and design the systems they build, across fintech, healthcare and video streaming.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: 'Ifoghale Cornelius — Engineering Manager & Software Architect',
-    template: '%s · Ifoghale Cornelius',
-  },
-  description:
-    'Engineering Manager and Software Architect. I build the systems the product sits on — backend architecture, distributed systems and cloud infrastructure across FinTech, healthcare and streaming.',
-  alternates: { canonical: '/', types: { 'application/rss+xml': '/rss.xml' } },
-  openGraph: {
-    type: 'website',
-    siteName: 'Ifoghale Cornelius',
-    locale: 'en_NG',
-    url: siteUrl,
-  },
+  title: { default: `${person.name}, engineering manager and software architect`, template: `%s | ${person.name}` },
+  description,
+  openGraph: { type: 'website', siteName: person.name, locale: 'en_NG', images: [{ url: '/og.png', width: 1200, height: 630 }] },
   twitter: { card: 'summary_large_image' },
-  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F7F4EF' },
-    { media: '(prefers-color-scheme: dark)', color: '#0B0F19' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#11131c' },
   ],
 };
 
+/** Runs before first paint so a saved theme never flashes the other one. */
+const themeScript = `try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={fontVariables} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        {/* Applies the stored theme before first paint — without it every
-            dark-mode visitor gets a white flash on navigation. */}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-dvh flex flex-col">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[var(--radius-md)] focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-[var(--accent-fg)]"
-        >
-          Skip to content
-        </a>
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+      <body>
+        <a href="#main" className="skip">Skip to content</a>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
       </body>
     </html>
   );

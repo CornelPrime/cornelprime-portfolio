@@ -12,7 +12,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
  * the design system commits to, and the hooks rules.
  */
 export default tseslint.config(
-  { ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts', 'eslint.config.mjs'] },
+  { ignores: ['.next/**', '.next-dev/**', 'out/**', 'node_modules/**', 'next-env.d.ts', 'eslint.config.mjs'] },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {
@@ -41,8 +41,14 @@ export default tseslint.config(
     },
   },
   {
-    // The single sanctioned reader of process.env.
-    files: ['src/lib/env.ts'],
+    // Build-time Node scripts (not bundled), so Node globals are legitimate.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: globals.node },
+    rules: { 'no-console': 'off' },
+  },
+  {
+    // The site's own address, and the profile links, which are content.
+    files: ['src/lib/env.ts', 'src/content/*.ts'],
     rules: { 'no-restricted-syntax': 'off' },
   },
 );

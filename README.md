@@ -1,33 +1,39 @@
 # cornelprime-portfolio
 
-Next.js 15 (App Router) — the personal site. Dark-first, editorial, text-forward.
+Ifoghale Cornelius's technical portfolio: systems, open source work and CV.
+
+It is a static site with no API, database, analytics or font service. `pnpm build` writes plain files to `out/`, and any
+web server can host them.
 
 ## Run
 
 ```bash
-cp .env.example .env.local
 pnpm install
-pnpm dev            # → http://localhost:47090
+pnpm dev          # http://localhost:47090
+pnpm build        # writes out/
+pnpm start        # serves out/ on :3000 with the production security headers
 ```
 
-The API must be up (`cd ../cornelprime-infra && ./scripts/up.sh`). Ports live in an uncommon
-block, 47080–47099, so nothing collides with your other containers.
+No configuration is needed locally. For production, set `NEXT_PUBLIC_SITE_URL` at build time so canonical links, the
+sitemap and link previews use the real address (see `.env.example`).
 
-## Notes
+## Change the content
 
-- **No hostname is hard-coded.** `src/lib/env.ts` parses configuration with Zod at import
-  time, so a missing variable fails the *build*, not a user request (ADR-006).
-- **Server components fetch over `API_INTERNAL_URL`**, so page renders never leave the box;
-  the browser uses the public API host.
-- **`safe()` wraps every API call** — a failed request degrades one section rather than
-  blanking the page.
-- **`@cornelprime/ui` is linked locally** until the registry namespace is settled (Q5).
+| What | Where |
+|---|---|
+| Jobs, skills, certifications, contact links | `src/content/person.ts` |
+| Systems, diagrams and design notes | `src/content/work.ts` |
+| Pull requests shown on the front page | `src/content/open-source.ts` |
+| Logo | `src/components/logo.tsx`, `src/app/icon.svg`, and files to share in `public/logo*.svg` |
+| Downloadable CV | Run `pnpm build && pnpm cv:pdf` after changing `person.ts` |
+| Link preview image | `public/og.png`, 1200 by 630 |
 
-## What's real vs. placeholder
+## Checks
 
-Real: home, `/writing` index with tag filtering and pagination, `/writing/[slug]` with
-JSON-LD and related posts, RSS, sitemap, robots, on-demand revalidation, 404.
+`pnpm lint`, `pnpm typecheck` and `pnpm check:out`. The last one fails if a built page loads anything from another origin
+or ships over 120 kB of script.
 
-Placeholder with honest empty states: `/work`, `/cv` (need the case-study and CV endpoints),
-`/about` and `/uses` (need your words), `/contact` (needs the leads module and a decision on
-which details go public).
+## Deploy
+
+The Dockerfile builds the files and serves them with nginx on port 3000. `nginx.conf` sends a content security policy that
+blocks every other origin.
