@@ -30,6 +30,11 @@ createServer(async (req, res) => {
     res.writeHead(400).end();
     return;
   }
+  const slashed = path.match(/^((?:\/[\w-]+)+)\/$/);
+  if (slashed) {
+    res.writeHead(301, { ...headers, Location: slashed[1] }).end();
+    return;
+  }
   const file = join(out, path);
   if (file !== out && !file.startsWith(out + sep)) {
     res.writeHead(403).end();

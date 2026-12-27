@@ -30,8 +30,8 @@ sitemap and link previews use the real address (see `.env.example`).
 
 ## Checks
 
-`pnpm lint`, `pnpm typecheck` and `pnpm check:out`. The last one fails if a built page loads anything from another origin
-or ships over 120 kB of script.
+`pnpm lint`, `pnpm typecheck` and `pnpm check:out`. The last one fails if a built page loads anything from another origin,
+ships over 120 kB of script or has a broken internal link.
 
 ## Deploy
 

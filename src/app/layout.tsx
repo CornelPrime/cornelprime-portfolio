@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: `${person.name}, engineering manager and software architect`, template: `%s | ${person.name}` },
   description,
-  openGraph: { type: 'website', siteName: person.name, locale: 'en_NG', images: [{ url: '/og.png', width: 1200, height: 630 }] },
+  openGraph: { type: 'website', siteName: person.name, locale: 'en_NG', images: [{ url: '/og.png', width: 1200, height: 630, alt: `${person.name}, software architect and engineering manager` }] },
   twitter: { card: 'summary_large_image' },
 };
 

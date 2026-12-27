@@ -26,12 +26,15 @@ export const roles: Role[] = [
     place: 'Abuja, Nigeria',
     start: '2026-04',
     points: [
+      'Lead engineering on Payrep, a core banking platform, and built the release pipeline that updates it while customers use it.',
+      'Designed XchangeBox Capital, a trade finance marketplace, and wrote most of its backend.',
       'Lead and grow engineering teams through hiring, mentorship and performance management.',
       'Set system architecture and technical strategy for scalable, secure platforms.',
       'Align delivery with business goals and stakeholder expectations.',
       'Improve code quality, reliability and the development process to shorten time to market.',
       'Keep the work compliant with security and operational practice.',
     ],
+    work: 'payrep-core-banking',
   },
   {
     title: 'Lead Software Engineer and System Designer',
@@ -98,7 +101,8 @@ export const roles: Role[] = [
 
 export const skills: [string, string][] = [
   ['Languages and frameworks', 'JavaScript, TypeScript, Python, Java, Node.js, NestJS, Django, Spring Boot, React, Next.js, Angular, React Native, Ionic, Flutter'],
-  ['Cloud and DevOps', 'AWS CloudFront, DigitalOcean, Jenkins, CI/CD, Nginx, caching strategies'],
+  ['Data and messaging', 'PostgreSQL, Redis, RabbitMQ, Celery'],
+  ['Cloud and DevOps', 'AWS CloudFront, DigitalOcean, Docker, Jenkins, CI/CD, Nginx, caching strategies'],
   ['Architecture', 'System design, microservices, API design, scalable systems'],
   ['Testing', 'Jest, Jasmine, Karma, unit and integration testing'],
   ['Practice', 'Agile, Scrum, continuous delivery, Git, GitHub, Postman'],

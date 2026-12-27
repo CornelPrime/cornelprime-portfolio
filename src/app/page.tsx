@@ -5,7 +5,7 @@ import { Pulls } from '@/components/pulls';
 import { CV_FILE } from '@/components/site';
 import { openSource } from '@/content/open-source';
 import { period, person, roles, skills } from '@/content/person';
-import { systems } from '@/content/work';
+import { findWork, systems } from '@/content/work';
 import { siteUrl } from '@/lib/env';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
@@ -82,7 +82,10 @@ export default function Home() {
           {roles.map((r) => (
             <li key={r.org}>
               <code>{period(r)}</code>
-              <span><b>{r.title}</b>{r.org !== 'Independent' && <><br />{r.org}</>}</span>
+              <span>
+                <b>{r.title}</b>{r.org !== 'Independent' && <><br />{r.org}</>}
+                {r.work && <><br /><Link href={`/work/${r.work}`}>Design notes<span className="vh"> for {findWork(r.work)?.title}</span></Link></>}
+              </span>
             </li>
           ))}
         </ol>

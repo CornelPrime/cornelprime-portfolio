@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Two promises, checked against the built files: no page loads anything from
- * another origin, and no page ships more than 120 kB of compressed script.
+ * Three promises, checked against the built files: no page loads anything from
+ * another origin, no page ships more than 120 kB of compressed script, and
+ * every internal link reaches a page, and a section, that exists.
  */
 import { readFile, readdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -12,6 +13,13 @@ const out = join(dirname(fileURLToPath(import.meta.url)), '..', 'out');
 const LIMIT = 120;
 const files = (await readdir(out, { recursive: true })).filter((f) => /\.(html|css)$/.test(f));
 const problems = [];
+
+const served = new Set((await readdir(out, { recursive: true })).map((f) => `/${f}`));
+const ids = new Map();
+for (const f of files.filter((f) => f.endsWith('.html'))) {
+  const text = await readFile(join(out, f), 'utf8');
+  ids.set(`/${f}`, new Set([...text.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
+}
 
 for (const file of files) {
   const text = await readFile(join(out, file), 'utf8');
@@ -26,6 +34,13 @@ for (const file of files) {
   for (const url of loads) problems.push(`${file} loads ${url}`);
 
   if (file.endsWith('.html')) {
+    for (const [, href] of text.matchAll(/<a\b[^>]*?\shref="([/#][^"]*)"/g)) {
+      const [path, hash] = href.split('#');
+      const target = [path === '' ? `/${file}` : path === '/' ? '/index.html' : `${path}.html`, path].find((p) => served.has(p));
+      if (!target) problems.push(`${file} links to ${href}, which does not exist`);
+      else if (hash && !ids.get(target)?.has(hash)) problems.push(`${file} links to ${href}, but nothing there has that id`);
+    }
+
     // nomodule scripts are for browsers that never run the rest.
     const scripts = [...text.matchAll(/<script\b[^>]*>/g)]
       .filter(([tag]) => !/nomodule/i.test(tag))
@@ -42,4 +57,4 @@ if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log('Nothing is loaded from another origin.');
+console.log('Nothing is loaded from another origin, and every internal link works.');

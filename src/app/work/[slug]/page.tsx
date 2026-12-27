@@ -31,7 +31,8 @@ export default async function DesignNotes({ params }: Props) {
         <p><code>{w.stack.join(', ')}</code></p>
       </header>
 
-      <section className="wrap" aria-label="Architecture">
+      <section className="wrap">
+        <h2 className="vh">Architecture</h2>
         <Diagram diagram={w.diagram} />
         <ol className="walk">
           {w.walk.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.body}</p></li>)}
