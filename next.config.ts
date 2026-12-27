@@ -2,25 +2,11 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   reactStrictMode: true,
-  poweredByHeader: false,
-  // Trailing slashes off, enforced in one place (03-information-architecture.md §D).
+  // Plain files in out/. Any web server can host them; nothing runs at request time.
+  output: 'export',
+  // Separate folders, so a build never breaks a running dev server.
+  distDir: process.env.NODE_ENV === 'development' ? '.next-dev' : '.next',
   trailingSlash: false,
-  // Small, self-contained image for the Docker runner stage.
-  output: 'standalone',
-  images: {
-    formats: ['image/avif', 'image/webp'],
-    // Remote patterns are derived from configuration, never hard-coded.
-    remotePatterns: process.env.NEXT_PUBLIC_MEDIA_URL
-      ? [new URL(process.env.NEXT_PUBLIC_MEDIA_URL)].map((u) => ({
-          protocol: u.protocol.replace(':', '') as 'http' | 'https',
-          hostname: u.hostname,
-          port: u.port,
-          pathname: '/**',
-        }))
-      : [],
-  },
-  transpilePackages: ['@cornelprime/ui'],
-  experimental: { optimizePackageImports: ['@cornelprime/ui'] },
 };
 
 export default config;

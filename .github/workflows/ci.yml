@@ -12,17 +12,9 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    env:
-      NEXT_PUBLIC_SITE_URL: http://localhost:47090
-      NEXT_PUBLIC_SITE_KEY: PORTFOLIO
-      NEXT_PUBLIC_API_URL: http://localhost:47094
-      NEXT_PUBLIC_COMPANY_URL: http://localhost:47091
-      NEXT_PUBLIC_PORTFOLIO_URL: http://localhost:47090
-      REVALIDATE_SECRET: ci_revalidate_secret_value
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with: { version: 9 }
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
 
@@ -30,20 +22,5 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
 
-      # The API is not reachable in CI. safe() must degrade each section rather
-      # than fail the build — if this step breaks, that contract has broken.
       - run: pnpm build
-
-      - name: Enforce the first-load JS budget
-        run: |
-          node -e "
-            const fs = require('fs');
-            const manifest = JSON.parse(fs.readFileSync('.next/build-manifest.json', 'utf8'));
-            const shared = new Set(manifest.rootMainFiles ?? []);
-            let bytes = 0;
-            for (const f of shared) bytes += fs.statSync('.next/' + f).size;
-            const kb = Math.round(bytes / 1024);
-            console.log('Shared first-load JS: ' + kb + ' kB');
-            // 10-seo-analytics.md sets 120 kB. Raising this is a decision, not a fix.
-            if (kb > 120) { console.error('::error::Budget exceeded: ' + kb + ' kB > 120 kB'); process.exit(1); }
-          "
+      - run: pnpm check:out
