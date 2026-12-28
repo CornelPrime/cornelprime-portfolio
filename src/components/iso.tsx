@@ -118,20 +118,55 @@ const ICONS = {
 
 export type Icon = keyof typeof ICONS;
 
+/** Line artwork standing up from a surface at height z, turned on the ground by 42 degrees so that it reads upright on screen. */
+function Relief({ d, z, scale, layers }: { d: string; z: number; scale: number; layers: number }) {
+  return (
+    <g className="raised">
+      {Array.from({ length: layers }, (_, i) => (
+        <g key={i} transform={`translate(0 ${-UP * z - i}) ${GROUND} rotate(42) scale(${scale}) translate(-12 -12)`} className={i === layers - 1 ? 'icon icon-top' : 'icon'}>
+          <path d={d} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 /** A component: an icon raised on a block, in the colour of its project. Small ones get a larger, flatter icon. */
 export function Piece({ icon, name, small }: { icon: Icon; name?: string; small?: boolean }) {
-  const layers = small ? 9 : 18;
   return (
     <svg className="piece" viewBox="-130 -100 260 190" aria-hidden="true" style={name ? { viewTransitionName: `piece-${name}` } : undefined}>
       <ellipse cx="14" cy="16" rx="128" ry="72" fill="url(#iso-shadow)" />
       <Slab half={80} r={16} h={26} className="slab-piece" />
-      <g className="raised">
-        {Array.from({ length: layers }, (_, i) => (
-          <g key={i} transform={`translate(0 ${-UP * 26 - i}) ${GROUND} scale(${small ? 5.6 : 4.3}) translate(-12 -12)`} className={i === layers - 1 ? 'icon icon-top' : 'icon'}>
-            <path d={ICONS[icon]} />
-          </g>
-        ))}
-      </g>
+      <Relief d={ICONS[icon]} z={26} scale={small ? 5.6 : 4.3} layers={small ? 9 : 18} />
+    </svg>
+  );
+}
+
+const place = (x: number, y: number, z = 0): string => `translate(${at(x, y, z)})`;
+
+/** Where the highlighted blocks stand in the field, as [column, row]. */
+const SPOTS = [[6, 0], [3, 1], [1, 0], [5, 2], [7, 2], [2, 3]] as const;
+
+/**
+ * One block for every merged pull request. The ones given are raised, and
+ * stand taller the more lines they added.
+ */
+export function Field({ total, raised }: { total: number; raised: readonly number[] }) {
+  const columns = 8, pitch = 44, rows = Math.ceil(total / columns);
+  const blocks = Array.from({ length: total }, (_, i) => {
+    const c = i % columns, r = Math.floor(i / columns);
+    const pick = SPOTS.findIndex(([x, y]) => x === c && y === r);
+    const x = (c - (columns - 1) / 2) * pitch, y = (r - (rows - 1) / 2) * pitch;
+    return { x, y, pick, h: pick < 0 ? 9 : 16 + Math.sqrt(raised[pick]!) * 1.7 };
+  }).sort((a, b) => B * a.x + D * a.y - (B * b.x + D * b.y));
+  return (
+    <svg className="field" viewBox="-190 -166 380 284" aria-hidden="true">
+      <ellipse cx="6" cy="16" rx="190" ry="110" fill="url(#iso-shadow)" />
+      {blocks.map(({ x, y, pick, h }) => (
+        <g key={`${x} ${y}`} transform={place(x, y)}>
+          <Slab half={17} r={4.5} h={h} className={pick < 0 ? 'block' : `block block-pick pick-${pick + 1}`} />
+        </g>
+      ))}
     </svg>
   );
 }

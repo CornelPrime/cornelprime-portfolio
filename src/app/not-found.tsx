@@ -1,13 +1,20 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
 export const metadata: Metadata = { title: 'Page not found' };
 
 export default function NotFound() {
   return (
-    <section className="wrap page">
-      <h1>That page isn’t here.</h1>
-      <p className="lead">The address may have changed. <Link href="/">Everything starts from the front page</Link>.</p>
+    <section className="mast mast-text tint">
+      <div className="wrap">
+        <div>
+          <h1>That page isn’t here</h1>
+          <p className="lead">The address may have changed. Everything can be reached from the front page.</p>
+          <p className="actions">
+            <a className="btn" href="/">Front page</a>
+            <a className="btn btn-line" href="/#work">See the work</a>
+          </p>
+        </div>
+      </div>
     </section>
   );
 }

@@ -24,7 +24,7 @@ export default async function Project({ params }: Props) {
 
   return (
     <article className="notes" style={{ '--c': w.colour } as React.CSSProperties}>
-      <header className="tint">
+      <header className="mast tint">
         <div className="wrap">
           <div>
             <h1>{w.name}</h1>
@@ -77,16 +77,14 @@ export default async function Project({ params }: Props) {
       </section>
 
       {w.slug === 'opencrvs-nigeria' && (
-        <section className="wrap split">
-          <h2>Merged code</h2>
-          <div><Pulls /></div>
+        <section className="wrap">
+          <Pulls />
         </section>
       )}
 
       <a className="wrap next" href={`/work/${next.slug}`} style={{ '--c': next.colour } as React.CSSProperties}>
         <span className="tint">
-          <span><span>Next project</span><b>{next.name}</b></span>
-          <Piece icon={next.icon} />
+          <span>Next project</span><b>{next.name}</b>
         </span>
       </a>
     </article>
