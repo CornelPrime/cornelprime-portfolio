@@ -118,12 +118,12 @@ const ICONS = {
 
 export type Icon = keyof typeof ICONS;
 
-/** Line artwork standing up from a surface at height z. `turn` rotates it on the ground: 42 makes it read upright on screen. */
-function Relief({ d, z, scale, layers, turn = 0 }: { d: string; z: number; scale: number; layers: number; turn?: number }) {
+/** Line artwork standing up from a surface at height z, turned on the ground by 42 degrees so that it reads upright on screen. */
+function Relief({ d, z, scale, layers }: { d: string; z: number; scale: number; layers: number }) {
   return (
     <g className="raised">
       {Array.from({ length: layers }, (_, i) => (
-        <g key={i} transform={`translate(0 ${-UP * z - i}) ${GROUND} rotate(${turn}) scale(${scale}) translate(-12 -12)`} className={i === layers - 1 ? 'icon icon-top' : 'icon'}>
+        <g key={i} transform={`translate(0 ${-UP * z - i}) ${GROUND} rotate(42) scale(${scale}) translate(-12 -12)`} className={i === layers - 1 ? 'icon icon-top' : 'icon'}>
           <path d={d} />
         </g>
       ))}
@@ -142,61 +142,7 @@ export function Piece({ icon, name, small }: { icon: Icon; name?: string; small?
   );
 }
 
-const TICK = 'M4.5 12.5l5 5 10-11';
 const place = (x: number, y: number, z = 0): string => `translate(${at(x, y, z)})`;
-/** Upright dotted lines from the ground to the corners of a block held above it. */
-const guides = (half: number, z: number): string =>
-  [[-half, -half], [half, half], [-half, half]].map(([x, y]) => `M${at(x!, y!)}L${at(x!, y!, z)}`).join('');
-
-/** One block is lifted out and replaced while the ones beside it keep working. */
-function Swap() {
-  return (
-    <svg className="scene" viewBox="-190 -146 380 256" aria-hidden="true">
-      <ellipse cx="6" cy="14" rx="190" ry="100" fill="url(#iso-shadow)" />
-      <path className="wire" d={`M${at(-330, 0)}L${at(330, 0)}`} />
-      <g transform={place(140, 0)}><Slab half={50} r={11} h={26} className="slab-piece" /><Relief d={TICK} z={26} scale={2.9} layers={8} turn={42} /></g>
-      <g transform={GROUND}><rect className="gap" x="-50" y="-50" width="100" height="100" rx="11" /></g>
-      <path className="guide" d={guides(47, 74)} />
-      <g className="float"><g transform={place(0, 0, 74)}><Slab half={50} r={11} h={26} className="slab-new" /><Relief d="M12 20V4M5 11l7-7 7 7" z={26} scale={2.9} layers={8} turn={42} /></g></g>
-      <g transform={place(-140, 0)}><Slab half={50} r={11} h={26} className="slab-piece" /><Relief d={TICK} z={26} scale={2.9} layers={8} turn={42} /></g>
-    </svg>
-  );
-}
-
-/** A change waits above the code until it has been approved. */
-function Review() {
-  return (
-    <svg className="scene" viewBox="-126 -152 252 226" aria-hidden="true">
-      <ellipse cx="10" cy="14" rx="126" ry="66" fill="url(#iso-shadow)" />
-      <Slab half={76} r={15} h={18} className="slab-base" />
-      <path className="guide" d={guides(72, 78)} />
-      <g className="float"><g transform={place(0, 0, 78)}><Slab half={76} r={15} h={18} className="slab-piece" /><Relief d={TICK} z={18} scale={4.6} layers={12} turn={42} /></g></g>
-    </svg>
-  );
-}
-
-/** One shared core, joined to everyone who uses it. */
-function Share() {
-  const around: [number, number][] = [[128, 0], [0, -128], [0, 128], [-128, 0]];
-  const [back, front] = [around.slice(0, 2), around.slice(2)];
-  const user = ([x, y]: [number, number]) => <g key={`${x} ${y}`} transform={place(x, y)}><Slab half={27} r={7} h={16} className="slab-base" /></g>;
-  return (
-    <svg className="scene" viewBox="-142 -104 284 200" aria-hidden="true">
-      <ellipse cx="6" cy="12" rx="142" ry="84" fill="url(#iso-shadow)" />
-      {around.map(([x, y]) => <path key={`${x} ${y}`} className="wire" d={`M${at(0, 0)}L${at(x, y)}`} />)}
-      {back.map(user)}
-      <Slab half={54} r={12} h={34} className="slab-piece" /><Relief d={ICONS.code} z={34} scale={3.3} layers={9} turn={42} />
-      {front.map(user)}
-    </svg>
-  );
-}
-
-const SCENES = { swap: Swap, review: Review, share: Share };
-export type SceneName = keyof typeof SCENES;
-export function Scene({ name }: { name: SceneName }) {
-  const Drawing = SCENES[name];
-  return <Drawing />;
-}
 
 /** Where the highlighted blocks stand in the field, as [column, row]. */
 const SPOTS = [[6, 0], [3, 1], [1, 0], [5, 2], [7, 2], [2, 3]] as const;

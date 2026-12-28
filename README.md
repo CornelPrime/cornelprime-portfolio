@@ -25,7 +25,7 @@ sitemap and link previews use the real address (see `.env.example`).
 | Projects: text, colour and icon | `src/content/work.ts` |
 | Pull requests shown on the front page | `src/content/open-source.ts` |
 | Logo | `src/components/logo.tsx`, `src/app/icon.svg`, and files to share in `public/logo*.svg` |
-| Downloadable CV | Run `pnpm build && pnpm cv:pdf` after changing `person.ts` |
+| Downloadable CV | `public/Ifoghale-Cornelius-CV.pdf`, kept separately from the CV page. `pnpm cv:pdf` overwrites it with a print of that page |
 | Simplified diagrams | `overview` in `work.ts`. Keep them to people and capabilities, not real components |
 | The 3D chip, project pieces and icons | `src/components/iso.tsx` |
 | Colours and type | The variables at the top of `src/app/globals.css` |
