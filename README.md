@@ -22,16 +22,19 @@ sitemap and link previews use the real address (see `.env.example`).
 | What | Where |
 |---|---|
 | Jobs, skills, certifications, contact links | `src/content/person.ts` |
-| Systems, diagrams and design notes | `src/content/work.ts` |
+| Projects: text, colour and icon | `src/content/work.ts` |
 | Pull requests shown on the front page | `src/content/open-source.ts` |
 | Logo | `src/components/logo.tsx`, `src/app/icon.svg`, and files to share in `public/logo*.svg` |
 | Downloadable CV | Run `pnpm build && pnpm cv:pdf` after changing `person.ts` |
+| Simplified diagrams | `overview` in `work.ts`. Keep them to people and capabilities, not real components |
+| The 3D chip, project pieces and icons | `src/components/iso.tsx` |
+| Colours and type | The variables at the top of `src/app/globals.css` |
 | Link preview image | `public/og.png`, 1200 by 630 |
 
 ## Checks
 
-`pnpm lint`, `pnpm typecheck` and `pnpm check:out`. The last one fails if a built page loads anything from another origin
-or ships over 120 kB of script.
+`pnpm lint`, `pnpm typecheck` and `pnpm check:out`. The last one fails if a built page loads anything from another origin,
+ships over 120 kB of script or has a broken internal link.
 
 ## Deploy
 

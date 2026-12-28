@@ -14,14 +14,16 @@ export default function Cv() {
   return (
     <article className="wrap page cv">
       <header>
-        <h1>{person.name}</h1>
+        <div>
+          <h1>{person.name}</h1>
+          <p className="cv-title">{person.role} and software architect</p>
+        </div>
         <p className="cv-contact">
           {person.place}<br />
           <a href={`mailto:${person.email}`}>{person.email}</a><br />
           <a href={person.linkedin}>{bare(person.linkedin)}</a><br />
           <a href={person.github}>{bare(person.github)}</a>
         </p>
-        <a className="btn no-print" href={CV_FILE} download>Download PDF</a>
       </header>
 
       <p className="lead">
@@ -29,6 +31,7 @@ export default function Cv() {
         applications, and more than three leading the teams that build them. Strongest in full-stack development, cloud
         infrastructure and video streaming.
       </p>
+      <p className="actions no-print"><a className="btn" href={CV_FILE} download>Download PDF</a></p>
 
       <section>
         <h2>Experience</h2>

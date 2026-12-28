@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Diagram } from '@/components/diagram';
+import { Piece } from '@/components/iso';
+import { Overview } from '@/components/overview';
 import { Pulls } from '@/components/pulls';
 import { period } from '@/content/person';
 import { findWork, work } from '@/content/work';
@@ -17,45 +17,57 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: w.title, description: w.summary, alternates: { canonical: `/work/${w.slug}` } };
 }
 
-export default async function DesignNotes({ params }: Props) {
+export default async function Project({ params }: Props) {
   const w = findWork((await params).slug);
   if (!w) notFound();
   const next = work[(work.indexOf(w) + 1) % work.length]!;
 
   return (
-    <article className="page">
-      <header className="wrap">
-        <h1>{w.title}</h1>
-        <p className="lead">{w.summary}</p>
-        <p className="system-meta">{w.role}{w.org !== 'Independent' && `, ${w.org}`}, {period(w)}</p>
-        <p><code>{w.stack.join(', ')}</code></p>
+    <article className="notes" style={{ '--c': w.colour } as React.CSSProperties}>
+      <header className="tint">
+        <div className="wrap">
+          <div>
+            <h1>{w.name}</h1>
+            <p className="kind">{w.kind}</p>
+            <p className="lead">{w.summary}</p>
+          </div>
+          <Piece icon={w.icon} name={w.slug} />
+        </div>
       </header>
 
-      <section className="wrap" aria-label="Architecture">
-        <Diagram diagram={w.diagram} />
-        <ol className="walk">
-          {w.walk.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.body}</p></li>)}
-        </ol>
+      <dl className="wrap facts">
+        <div><dt>Role</dt><dd>{w.role}{w.org !== 'Independent' && `, ${w.org}`}</dd></div>
+        <div><dt>When</dt><dd>{period(w)}</dd></div>
+        <div><dt>Built with</dt><dd>{w.stack.join(', ')}</dd></div>
+      </dl>
+
+      <section className="wrap split">
+        <h2>The problem</h2>
+        <div className="problem">{w.problem.map((p) => <p key={p}>{p}</p>)}</div>
+      </section>
+
+      <section className="wrap">
+        <h2 className="vh">Diagram</h2>
+        <Overview work={w} />
       </section>
 
       <section className="wrap split">
-        <h2>Problem</h2>
-        <div className="prose">{w.problem.map((p) => <p key={p}>{p}</p>)}</div>
+        <h2>What it does</h2>
+        <dl className="does">{w.does.map((d) => <div key={d.title}><dt>{d.title}</dt><dd>{d.body}</dd></div>)}</dl>
       </section>
 
-      <section className="wrap split">
-        <h2>Decisions</h2>
-        <div className="decisions">
-          {w.decisions.map((d) => (
-            <div key={d.choice}>
-              <h3>{d.choice}</h3>
-              <dl>
-                <div><dt>Instead of</dt><dd>{d.instead}</dd></div>
-                <div><dt>Because</dt><dd>{d.why}</dd></div>
-                <div><dt>Cost</dt><dd>{d.cost}</dd></div>
-              </dl>
-            </div>
-          ))}
+      <section className="wrap">
+        <div className="panel">
+          <h2>What guided the work</h2>
+          <div className="principles">
+            {w.principles.map((d) => (
+              <div key={d.title}>
+                <h3>{d.title}</h3>
+                <p>{d.why}</p>
+                <p><b>The cost:</b> {d.cost}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -71,7 +83,12 @@ export default async function DesignNotes({ params }: Props) {
         </section>
       )}
 
-      <p className="wrap next">Next: <Link href={`/work/${next.slug}`}>{next.title}</Link></p>
+      <a className="wrap next" href={`/work/${next.slug}`} style={{ '--c': next.colour } as React.CSSProperties}>
+        <span className="tint">
+          <span><span>Next project</span><b>{next.name}</b></span>
+          <Piece icon={next.icon} />
+        </span>
+      </a>
     </article>
   );
 }

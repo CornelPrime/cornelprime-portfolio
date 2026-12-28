@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Diagram } from '@/components/diagram';
+import { Chip, Piece } from '@/components/iso';
 import { Pulls } from '@/components/pulls';
 import { CV_FILE } from '@/components/site';
 import { openSource } from '@/content/open-source';
-import { period, person, roles, skills } from '@/content/person';
-import { systems } from '@/content/work';
+import { person, skills } from '@/content/person';
+import { findWork, work } from '@/content/work';
 import { siteUrl } from '@/lib/env';
 
 export const metadata: Metadata = { alternates: { canonical: '/' } };
@@ -21,71 +20,92 @@ const jsonLd = {
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Benin' },
 };
 
+/** Principles worth saying up front, each taken from the project where it mattered most. */
+const HOW = [['payrep-core-banking', 0], ['seamhealth-delivery', 2], ['opencrvs-nigeria', 1]] as const;
+
 export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <section className="wrap hero">
-        <h1>Software architect and engineering manager.</h1>
-        <p className="lead">
-          I’m {person.name}. I design backend systems, build the pipelines that ship them, and lead the teams that run them.
-          Currently Engineering Manager at Xchangebox in Abuja.
-        </p>
-        <p className="actions">
-          <a className="btn" href={CV_FILE} download>Download CV</a>
-          <a className="btn btn-line" href={person.github} rel="me noopener">GitHub</a>
-          <a className="btn btn-line" href={person.whatsapp} rel="noopener">Contact<span className="vh"> on WhatsApp</span></a>
-        </p>
-      </section>
-
-      <section className="wrap" id="systems">
-        <h2>Systems I’ve designed and led</h2>
-        {systems.map((w) => (
-          <article className="system" key={w.slug}>
-            <div className="system-text">
-              <h3>{w.title}</h3>
-              <p>{w.summary}</p>
-              <p className="system-meta">{w.org === 'Independent' ? 'Freelance' : w.org}, {period(w)}</p>
-              <p><code>{w.stack.join(', ')}</code></p>
-              <p><Link href={`/work/${w.slug}`}>Design notes<span className="vh"> for {w.title}</span></Link></p>
-            </div>
-            <Diagram diagram={w.diagram} />
-          </article>
-        ))}
-      </section>
-
-      <section className="wrap split" id="code">
-        <div>
-          <h2>Open source</h2>
-          <p>
-            {openSource.merged} pull requests merged into OpenCRVS, the civil registration system used by governments, between
-            September and December 2022. I also configured it for Nigeria.
-          </p>
-          <p><Link href="/work/opencrvs-nigeria">Design notes<span className="vh"> for OpenCRVS</span></Link></p>
+      <section className="hero">
+        <Chip colours={work.map((w) => w.colour)} />
+        <div className="wrap">
+          <h1>I design backend systems and lead the teams that run them.</h1>
+          <div className="hero-row">
+            <p className="lead">
+              {person.name}, Engineering Manager at Xchangebox in Abuja. Banking, trade finance, healthcare, video and civil
+              registration.
+            </p>
+            <p className="actions">
+              <a className="btn" href={CV_FILE} download>Download CV</a>
+              <a className="btn btn-line" href={`mailto:${person.email}`}>Email me</a>
+            </p>
+          </div>
         </div>
-        <div><Pulls /></div>
       </section>
 
-      <section className="wrap split">
-        <h2>Stack</h2>
-        <dl className="table">
-          {skills.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><code>{v}</code></dd></div>)}
+      <section className="wrap" id="work">
+        <h2>Selected work</h2>
+        <div className="cards">
+          {work.map((w) => (
+            <article className="card tint" key={w.slug} style={{ '--c': w.colour } as React.CSSProperties}>
+              <Piece icon={w.icon} name={w.slug} />
+              {/* A plain link: the browser then carries the piece from this page to the next. */}
+              <h3><a href={`/work/${w.slug}`}>{w.name}</a></h3>
+              <p className="kind">{w.kind}</p>
+              <p>{w.summary}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="wrap">
+        <h2>How I work</h2>
+        <div className="how">
+          {HOW.map(([slug, i]) => {
+            const w = findWork(slug)!;
+            const p = w.principles[i]!;
+            return (
+              <div key={slug} style={{ '--c': w.colour } as React.CSSProperties}>
+                <h3>{p.title}</h3>
+                <p>{p.why}</p>
+                <p><b>The cost:</b> {p.cost}</p>
+                <p>See <a href={`/work/${slug}`}>{w.name}</a></p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="wrap" id="code">
+        <div className="panel split">
+          <div>
+            <h2><span className="big">{openSource.merged}</span> pull requests merged into OpenCRVS</h2>
+            <p>
+              OpenCRVS is the open source system governments use to register births and deaths. I also configured it for
+              Nigeria.
+            </p>
+            <p><a href="/work/opencrvs-nigeria">About the Nigeria project</a></p>
+          </div>
+          <div><Pulls /></div>
+        </div>
+      </section>
+
+      <section className="wrap" id="stack">
+        <h2>What I work with</h2>
+        <dl className="stack">
+          {skills.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>
       </section>
 
-      <section className="wrap split">
-        <div>
-          <h2>Experience</h2>
-          <p><Link href="/cv">Full CV</Link></p>
-        </div>
-        <ol className="table">
-          {roles.map((r) => (
-            <li key={r.org}>
-              <code>{period(r)}</code>
-              <span><b>{r.title}</b>{r.org !== 'Independent' && <><br />{r.org}</>}</span>
-            </li>
-          ))}
-        </ol>
+      <section className="wrap split" id="site">
+        <h2>This site is part of the work</h2>
+        <dl className="does">
+          <div><dt>Private</dt><dd>No cookies, no analytics, and nothing loaded from anyone else’s servers. The browser is told to block it.</dd></div>
+          <div><dt>Light</dt><dd>Plain files with no server behind them. The build fails if a page ships more than 120 kB of script.</dd></div>
+          <div><dt>Drawn in code</dt><dd>Every illustration is code, not an image file, so it stays sharp at any size and downloads with the page.</dd></div>
+          <div><dt>For everyone</dt><dd>Works by keyboard, on a phone, and for people who prefer less motion.</dd></div>
+        </dl>
       </section>
     </>
   );
