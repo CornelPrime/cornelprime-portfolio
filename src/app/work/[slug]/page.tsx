@@ -77,9 +77,9 @@ export default async function Project({ params }: Props) {
       </section>
 
       {w.slug === 'opencrvs-nigeria' && (
-        <section className="wrap split">
+        <section className="wrap">
           <h2>Merged code</h2>
-          <div><Pulls /></div>
+          <Pulls />
         </section>
       )}
 

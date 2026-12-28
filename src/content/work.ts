@@ -64,7 +64,8 @@ export const work: Work[] = [
       { title: 'Urgent things go first', why: 'Someone signing in shouldn’t wait behind routine work.', cost: 'Priorities have to be decided and kept up to date.' },
     ],
     did: [
-      'Lead the engineering work on a platform that was already in use when I joined',
+      'Lead the engineers, the technical direction and the planning behind it',
+      'Took over a platform that was already in use when I joined',
       'Built the release process that updates it without interrupting customers',
       'Opened loans, transfers and identity checks to partners',
       'Worked across sign-in, compliance, transfers and notifications',
@@ -122,7 +123,7 @@ export const work: Work[] = [
     colour: '#b265e8',
     icon: 'play',
     summary:
-      'I led the architecture and development of a startup’s streaming platform, from the moment a video is uploaded to the moment it plays on someone else’s phone.',
+      'I led the architecture and development of a short-video platform, from the moment a video is uploaded to the moment it plays on someone else’s phone.',
     stack: ['Node.js', 'NestJS', 'AWS CloudFront', 'HLS'],
     problem: [
       'Short video is unforgiving. People swipe quickly, expect the next clip to start at once, and watch on everything from new phones on fibre to old ones on a weak mobile signal.',
@@ -145,9 +146,10 @@ export const work: Work[] = [
     ],
     did: [
       'Led the architecture and development of the platform',
-      'Designed the services and APIs behind upload, delivery and playback',
+      'Designed the backend services and APIs for upload, processing, delivery and playback',
       'Designed video delivery and the caching strategy behind it',
-      'Integrated transcoding and streaming for playback across devices',
+      'Built and integrated transcoding and adaptive streaming for playback across devices',
+      'Worked with the frontend and product teams to define APIs and requirements',
     ],
   },
   {
@@ -184,10 +186,11 @@ export const work: Work[] = [
       { title: 'Review before merge, always', why: 'It spreads knowledge as well as catching mistakes.', cost: 'Changes take longer to land.' },
     ],
     did: [
-      'Architected and developed the company’s web applications',
-      'Built the CI/CD pipelines that shipped them',
-      'Ran code reviews and set the engineering standards',
-      'Facilitated stand-ups, sprint planning and work across teams',
+      'Led technology strategy and engineering across software, infrastructure and operations',
+      'Led the architecture of the web and mobile applications',
+      'Designed the cloud infrastructure and built the pipelines that shipped to it',
+      'Set the development standards, code review process and engineering practices',
+      'Mentored engineers across backend, frontend, DevOps and architecture',
       'Led investigations into production problems across the applications',
     ],
   },
@@ -262,9 +265,10 @@ export const work: Work[] = [
       { title: 'One language throughout', why: 'One person can follow a feature all the way through.', cost: 'Less room to pick a specialist tool for each part.' },
     ],
     did: [
-      'Developed the learning management system and its project management integration',
+      'Designed and built the learning management system and its project management integration',
       'Designed the APIs and workflows for both sides of the product',
       'Worked across frontend, backend, database and deployment',
+      'Worked directly with stakeholders to turn requirements into a working product',
     ],
   },
 ];

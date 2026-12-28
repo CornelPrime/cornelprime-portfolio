@@ -16,10 +16,11 @@ export default function Cv() {
       <header>
         <div>
           <h1>{person.name}</h1>
-          <p className="cv-title">{person.role} and software architect</p>
+          <p className="cv-title">Engineering manager, software architect and backend engineer</p>
         </div>
         <p className="cv-contact">
           {person.place}<br />
+          <a href={`tel:${person.phone.replaceAll(' ', '')}`}>{person.phone}</a><br />
           <a href={`mailto:${person.email}`}>{person.email}</a><br />
           <a href={person.linkedin}>{bare(person.linkedin)}</a><br />
           <a href={person.github}>{bare(person.github)}</a>
@@ -27,9 +28,10 @@ export default function Cv() {
       </header>
 
       <p className="lead">
-        Software engineer, system designer and engineering manager with more than seven years building web and mobile
-        applications, and more than three leading the teams that build them. Strongest in full-stack development, cloud
-        infrastructure and video streaming.
+        Engineering manager and software architect with more than seven years designing, building and leading the delivery of
+        web and mobile applications in fintech, healthcare, video streaming and software as a service. A hands-on technical
+        leader: I turn business requirements into architecture, set the standards a team works to, and stay close to the
+        backend, the infrastructure and the people.
       </p>
       <p className="actions no-print"><a className="btn" href={CV_FILE} download>Download PDF</a></p>
 
@@ -40,6 +42,7 @@ export default function Cv() {
             <section className="cv-role" key={r.org}>
               <h3>{r.title}</h3>
               <p>{[r.org, r.place].filter(Boolean).join(', ')}<span className="num">{period(r)}</span></p>
+              {r.about && <p className="cv-about">{r.about}</p>}
               <ul>{r.points.map((p) => <li key={p}>{p}</li>)}</ul>
             </section>
           ))}

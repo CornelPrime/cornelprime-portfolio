@@ -6,8 +6,10 @@ export function Pulls() {
       <ul className="pulls">
         {openSource.picks.map((p) => (
           <li key={p.n}>
-            <a href={`${openSource.base}${p.n}`}><span className="num">#{p.n}</span><b>{p.title}</b></a>
-            <span className="num"><span className="vh">Lines changed: </span><span className="add">+{p.add}</span> <span className="del">−{p.del}</span></span>
+            <a href={`${openSource.base}${p.n}`}>
+              <b>{p.title}</b>
+              <span className="num"><span>#{p.n}</span><span className="vh">, lines changed: </span><span><span className="add">+{p.add}</span> <span className="del">−{p.del}</span></span></span>
+            </a>
           </li>
         ))}
       </ul>
